@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sarvesh Sivaraman — Hardware &amp; Embedded Engineering Portfolio</title>
+  <meta name="description" content="Selected hardware projects: PCB design, power electronics, motor control and embedded firmware.">
+  <link rel="stylesheet" href="assets/style.css">
+  <script src="assets/theme.js"></script>
+</head>
+<body>
+
+  <!-- EDIT: your name, engineering focus, GitHub, LinkedIn, resume.pdf -->
+  <header class="site-header">
+    <div class="wrap">
+      <div class="brand">
+        <h1><a href="index.html" style="text-decoration:none">Sarvesh Sivaraman</a></h1>
+        <p class="focus">Hardware &amp; embedded engineer · PCB design · power electronics · motor control</p>
+      </div>
+      <nav class="nav" aria-label="Links">
+        <a class="ext" href="https://github.com/sarveshsivaraman223-dev" target="_blank" rel="noopener">GitHub</a>
+        <a class="ext" href="https://www.linkedin.com/in/sarvesh-sivaraman-11b1aa40a/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="resume.pdf" target="_blank" rel="noopener">Resume (PDF)</a>
+        <button id="theme-toggle" class="theme-btn" type="button">Dark</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+
+    <section class="intro" aria-labelledby="intro-title">
+      <div>
+        <h2 id="intro-title">Hardware projects, documented like datasheets.</h2>
+        <p>Schematics, PCB layouts, block diagrams and verification results for boards I designed in KiCad. Every page lists the real numbers from the project files.</p>
+      </div>
+      <dl class="factbox">
+        <div><dt>Boards</dt><dd>3</dd></div>
+        <div><dt>CAD</dt><dd>KiCad 9 / 10</dd></div>
+        <div><dt>Focus</dt><dd>PCB · power · embedded</dd></div>
+      </dl>
+    </section>
+
+    <section class="sec" aria-labelledby="projects-title">
+      <div class="section-head">
+        <h2 id="projects-title">01 — Selected projects</h2>
+        <p class="note">3 entries · click a card for the full breakdown</p>
+      </div>
+
+      <div class="grid">
+
+        <!-- 01 · Gimbal controller -->
+        <a class="card" href="projects/drone-gimbal-controller.html">
+          <figure class="card-thumb">
+            <img src="assets/img/drone-3d-iso.jpg" alt="3D render of the populated STM32F405 gimbal controller board" width="2048" height="1149" loading="lazy">
+          </figure>
+          <div class="card-body">
+            <div class="card-top"><span class="card-num">FIG. 01</span><span>2-layer PCB · 87 × 69 mm</span></div>
+            <h3 class="card-title">STM32F405 Gimbal Controller</h3>
+            <p class="card-summary">Single-axis 3-phase gimbal controller: STM32F405 MCU, DRV8313 motor driver, LSM6DSR IMU and a 3S/4S battery input on a 2-layer board.</p>
+            <ul class="tags">
+              <li>KiCad</li><li>STM32F405</li><li>DRV8313</li><li>LSM6DSR</li><li>2-layer</li>
+            </ul>
+          </div>
+        </a>
+
+        <!-- 02 · BMS onboarding -->
+        <a class="card" href="projects/bms-onboarding.html">
+          <figure class="card-thumb">
+            <img src="assets/img/bms-layout.png" alt="KiCad layout view of the 16S BMS onboarding board" width="1750" height="1278" loading="lazy">
+          </figure>
+          <div class="card-body">
+            <div class="card-top"><span class="card-num">FIG. 02</span><span>Formula Slug · 4-layer PCB · 118 × 85 mm</span></div>
+            <h3 class="card-title">16S BMS Onboarding Board</h3>
+            <p class="card-summary">16-cell battery monitor built around the TI BQ79616-Q1, with a passive balancing ladder, ZXTN25100 pre-regulator and isolated daisy-chain comms.</p>
+            <ul class="tags">
+              <li>KiCad</li><li>BQ79616-Q1</li><li>16S BMS</li><li>Isolated daisy-chain</li><li>4-layer</li>
+            </ul>
+          </div>
+        </a>
+
+        <!-- 03 · ISO VI -->
+        <a class="card" href="projects/iso-vi-board.html">
+          <figure class="card-thumb">
+            <img src="assets/img/iso-vi-schematic.png" alt="KiCad schematic of the ISO VI sense board" width="1750" height="1492" loading="lazy">
+          </figure>
+          <div class="card-body">
+            <div class="card-top"><span class="card-num">FIG. 03</span><span>Formula Slug · 2-layer PCB · 98 × 61 mm</span></div>
+            <h3 class="card-title">ISO VI Sense Board</h3>
+            <p class="card-summary">Isolated voltage and current sense board: TRAC and TRAY analog front-ends feed an AMC131M03 isolated ΔΣ modulator, read by an STM32C092 and reported over isolated CAN.</p>
+            <ul class="tags">
+              <li>KiCad</li><li>STM32C092</li><li>AMC131M03</li><li>Isolated CAN</li><li>2-layer</li>
+            </ul>
+          </div>
+        </a>
+
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>© 2026 Sarvesh Sivaraman · static HTML/CSS</span>
+      <span><a href="https://github.com/sarveshsivaraman223-dev" target="_blank" rel="noopener">Source on GitHub</a></span>
+    </div>
+  </footer>
+
+</body>
+</html>

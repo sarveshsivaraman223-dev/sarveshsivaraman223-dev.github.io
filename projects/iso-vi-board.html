@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ISO VI Sense Board — Sarvesh Sivaraman</title>
+  <meta name="description" content="Isolated voltage and current sense board: TRAC and TRAY front-ends, AMC131M03 isolated modulator, STM32C092 and isolated CAN.">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/theme.js"></script>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="wrap">
+      <div class="brand">
+        <h1><a href="../index.html" style="text-decoration:none">Sarvesh Sivaraman</a></h1>
+        <p class="focus">Hardware &amp; embedded engineer · PCB design · power electronics · motor control</p>
+      </div>
+      <nav class="nav" aria-label="Links">
+        <a class="ext" href="https://github.com/sarveshsivaraman223-dev" target="_blank" rel="noopener">GitHub</a>
+        <a class="ext" href="https://www.linkedin.com/in/sarvesh-sivaraman-11b1aa40a/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="../resume.pdf" target="_blank" rel="noopener">Resume (PDF)</a>
+        <button id="theme-toggle" class="theme-btn" type="button">Dark</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+
+    <a class="backlink" href="../index.html">← All projects</a>
+
+    <section class="titleblock">
+      <p class="eyebrow">Project 03 / 03 · ISO VI BOARD · KiCad</p>
+      <h1>ISO VI Sense Board</h1>
+      <p class="lede">An isolated voltage and current sense board with two analog channels, TRAC and TRAY. Each channel has a high-voltage divider, buffer and peak detector, feeding an AMC131M03 isolated ΔΣ modulator. An STM32C092 reads the channels and reports over isolated CAN.</p>
+      <p class="affil">Formula Slug · first project on the team</p>
+      <ul class="tags">
+        <li>KiCad</li><li>STM32C092</li><li>AMC131M03</li><li>Isolated CAN</li><li>High-voltage sensing</li><li>2-layer</li>
+      </ul>
+    </section>
+
+    <!-- 01 OVERVIEW -->
+    <section class="sec" aria-labelledby="s1">
+      <div class="section-head">
+        <h2 id="s1">01 — Overview</h2>
+        <p class="note">Placement in progress · routing not started in the saved board file</p>
+      </div>
+      <div class="prose">
+        <p>This board is my first project on the Formula Slug team. TRAC and TRAY are two high-voltage sense channels with the same structure: an HV divider scales the input, an op-amp buffers it, and a peak detector holds the maximum. A separate divider tap (<code>TRAC_DIV</code> / <code>TRAY_DIV</code>) and peak node (<code>TRAC_PK</code> / <code>TRAY_PK</code>) are brought out for the ADC.</p>
+        <p>The AMC131M03 isolated modulator digitises the analog inputs and sends them over SPI to the STM32C092. The MCU talks to the rest of the system through an ISO1044BD isolated CAN transceiver. Local power comes from an AP62300TWU buck regulator.</p>
+      </div>
+      <div class="table-wrap">
+        <table class="data spec">
+          <tbody>
+            <tr><td>Board size</td><td class="num">97.8 × 61.0 mm outline</td><td>Layers</td><td class="num">2 (F.Cu, B.Cu)</td></tr>
+            <tr><td>Footprints</td><td class="num">75</td><td>Pads</td><td class="num">221</td></tr>
+            <tr><td>Track segments</td><td class="num">0 in the saved file</td><td>Zones</td><td class="num">2 defined</td></tr>
+            <tr><td>Modulator</td><td class="num">AMC131M03QDFMRQ1 (U1)</td><td>MCU</td><td class="num">STM32C092KBT6 (U6)</td></tr>
+            <tr><td>Bus interface</td><td class="num">ISO1044BD isolated CAN (U2)</td><td>Status</td><td class="num">Placement / layout in progress</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 02 BLOCK DIAGRAM -->
+    <section class="sec" aria-labelledby="s2">
+      <div class="section-head">
+        <h2 id="s2">02 — Block diagram</h2>
+        <p class="note">Simplified from the schematic net names</p>
+      </div>
+      <figure class="bd">
+        <svg viewBox="0 0 880 292" role="img" aria-label="Block diagram: TRAC and TRAY front-ends feed the AMC131M03 isolated modulator; STM32C092 reads it over SPI and drives an ISO1044BD isolated CAN transceiver to the CAN bus; AP62300 buck supplies the board; crystal and SWD.">
+          <defs>
+            <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path class="arrowhead" d="M0 0 L10 5 L0 10 z"/>
+            </marker>
+          </defs>
+
+          <text class="dim" x="8" y="12">HIGH-VOLTAGE ANALOG SIDE</text>
+          <text class="dim" x="668" y="12">CAN / SYSTEM SIDE</text>
+
+          <rect class="box" x="8" y="20" width="160" height="64"/>
+          <text class="t" x="20" y="44">TRAC front-end</text>
+          <text class="s" x="20" y="59">HV divider → buffer</text>
+          <text class="s" x="20" y="72">→ peak detect</text>
+
+          <rect class="box" x="8" y="100" width="160" height="64"/>
+          <text class="t" x="20" y="124">TRAY front-end</text>
+          <text class="s" x="20" y="139">HV divider → buffer</text>
+          <text class="s" x="20" y="152">→ peak detect</text>
+
+          <rect class="box-accent" x="220" y="36" width="176" height="100"/>
+          <text class="t" x="232" y="62">AMC131M03 · U1</text>
+          <text class="s" x="232" y="78">isolated ΔΣ modulator</text>
+          <text class="s" x="232" y="92">3 channels · SPI out</text>
+
+          <rect class="box" x="448" y="36" width="170" height="100"/>
+          <text class="t" x="460" y="62">STM32C092 · U6</text>
+          <text class="s" x="460" y="78">local MCU</text>
+          <text class="s" x="460" y="92">SPI master + CAN</text>
+
+          <rect class="box" x="668" y="26" width="180" height="72"/>
+          <text class="t" x="680" y="50">ISO1044BD · U2</text>
+          <text class="s" x="680" y="65">isolated CAN</text>
+          <text class="s" x="680" y="79">transceiver</text>
+
+          <rect class="box" x="668" y="136" width="180" height="62"/>
+          <text class="t" x="680" y="160">CAN bus port</text>
+          <text class="s" x="680" y="175">ACT45B choke · NUP2105L</text>
+
+          <path class="w" d="M168 52 L220 70" marker-end="url(#arr)"/>
+          <path class="w" d="M168 132 L220 100" marker-end="url(#arr)"/>
+          <text class="s" x="178" y="68">AIN</text>
+          <text class="s" x="178" y="122">AIN</text>
+
+          <path class="w" d="M396 86 H448" marker-end="url(#arr)"/>
+          <text class="s" x="422" y="78" text-anchor="middle">SPI</text>
+
+          <path class="w" d="M618 86 H668" marker-end="url(#arr)"/>
+          <text class="s" x="643" y="78" text-anchor="middle">CAN</text>
+
+          <path class="w" d="M758 98 V136" marker-end="url(#arr)"/>
+
+          <rect class="box" x="220" y="176" width="176" height="70"/>
+          <text class="t" x="232" y="200">AP62300TWU · U3</text>
+          <text class="s" x="232" y="215">buck · +BATT → rails</text>
+          <text class="s" x="232" y="229">AO3401A high-side switch</text>
+
+          <rect class="box" x="448" y="176" width="170" height="70"/>
+          <text class="t" x="460" y="200">Clock + debug</text>
+          <text class="s" x="460" y="215">Y1 16 MHz crystal</text>
+          <text class="s" x="460" y="229">SWD · NRST</text>
+
+          <path class="w" d="M308 176 V136" marker-end="url(#arr)"/>
+          <text class="s" x="316" y="160">supply</text>
+          <path class="w" d="M533 176 V136" marker-end="url(#arr)"/>
+          <text class="s" x="541" y="160">clock / debug</text>
+        </svg>
+      </figure>
+    </section>
+
+    <!-- 03 LAYOUT -->
+    <section class="sec" aria-labelledby="s3">
+      <div class="section-head">
+        <h2 id="s3">03 — Schematic and PCB layout</h2>
+        <p class="note">Schematic capture complete · placement in progress</p>
+      </div>
+
+      <figure class="fig">
+        <div class="imgbox"><img src="../assets/img/iso-vi-schematic.png" alt="KiCad schematic of the ISO VI sense board: STM32C092 MCU, AMC131M03 isolated ADC, TRAC and TRAY analog front-ends, isolated CAN transceiver and power supply" width="1750" height="1492" loading="lazy"></div>
+        <figcaption><span class="fig-n">FIG. 01</span>Schematic — STM32C092 MCU, AMC131M03 isolated ADC, TRAC / TRAY analog front-ends, isolated CAN and power. Schematic capture is complete.</figcaption>
+      </figure>
+
+      <div class="figpair" style="margin-top:20px">
+        <figure class="fig">
+          <div class="imgbox"><img src="../assets/img/iso-vi-layout.svg" alt="2D layout render of the ISO VI board: board outline on the left, most footprints staged in an area to the right" width="1200" height="750" loading="lazy"></div>
+          <figcaption><span class="fig-n">FIG. 02A</span>2D layout — the rounded board outline is 97.8 × 61.0 mm on the left. 71 of the 75 footprints are still staged in the area to its right; placement is in progress and no copper tracks are routed yet.</figcaption>
+        </figure>
+        <figure class="fig">
+          <div class="imgbox"><img src="../assets/img/iso-vi-assembly.svg" alt="Top-side placement map with reference designators" width="1200" height="750" loading="lazy"></div>
+          <figcaption><span class="fig-n">FIG. 02B</span>Top-side placement map — reference designators on footprint outlines; the staged group sits right of the outline. 4 mounting holes, 75 footprints.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 04 BOM -->
+    <section class="sec" aria-labelledby="s4">
+      <div class="section-head">
+        <h2 id="s4">04 — BOM highlights</h2>
+        <p class="note">From the schematic values</p>
+      </div>
+      <div class="table-wrap">
+        <table class="data">
+          <thead>
+            <tr><th>Ref</th><th>Part</th><th>Function</th><th>Key detail</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>U1</td><td>AMC131M03QDFMRQ1</td><td>Isolated ΔΣ modulator</td><td>Analog front-end to digital SPI side</td></tr>
+            <tr><td>U6</td><td>STM32C092KBT6</td><td>Local MCU</td><td>Reads ADC over SPI, drives CAN</td></tr>
+            <tr><td>U2</td><td>ISO1044BD</td><td>Isolated CAN transceiver</td><td>Isolated data link to the vehicle bus</td></tr>
+            <tr><td>U3</td><td>AP62300TWU</td><td>Switching regulator</td><td>Battery input to local rails</td></tr>
+            <tr><td>U7, U8</td><td>MCP6002-xSN</td><td>Dual op-amps</td><td>Channel buffers and conditioning</td></tr>
+            <tr><td>U5</td><td>ACT45B-101-2P-TL003</td><td>Common-mode choke</td><td>CAN pair filtering</td></tr>
+            <tr><td>D2</td><td>NUP2105L</td><td>CAN ESD / TVS protection</td><td>On the bus pins</td></tr>
+            <tr><td>Q1–Q4</td><td>2N7002 · AO3401A</td><td>Switches</td><td>Peak-detect reset and rail switching</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 05 VERIFICATION -->
+    <section class="sec" aria-labelledby="s5">
+      <div class="section-head">
+        <h2 id="s5">05 — Test &amp; verification</h2>
+        <p class="note">No bench tests have been run yet</p>
+      </div>
+      <div class="table-wrap">
+        <table class="data">
+          <thead>
+            <tr><th>Check</th><th>Result</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Placement</td><td>75 footprints and 221 pads exist; 4 sit on or near the 97.8 × 61 mm outline, 71 are staged to its right</td><td><span class="status open">In progress</span></td></tr>
+            <tr><td>Copper routing</td><td>0 track segments and 0 vias in the saved board file; 2 zones defined</td><td><span class="status open">Not started</span></td></tr>
+            <tr><td>DRC / ERC</td><td>No check results recorded in the project files</td><td><span class="status info">Pending</span></td></tr>
+            <tr><td>Bench tests</td><td>Supply, channel accuracy and CAN capture — to be added</td><td><span class="status open">Pending</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="slots">
+        <!-- Replace each .slot with <img src="../assets/img/..." alt="..."> once you have the capture -->
+        <figure class="fig">
+          <div class="slot wide" role="img" aria-label="Placeholder for a channel step response scope capture">
+            <div>
+              <span class="slot-title">Oscilloscope · CH1–2</span>
+              TRAC / TRAY front-end step response<br>
+              <span class="path">assets/img/iso-vi-scope-frontend.png</span>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">FIG. 04</span>Front-end step response (divider → buffer → peak detect) — capture pending.</figcaption>
+        </figure>
+        <figure class="fig">
+          <div class="slot wide" role="img" aria-label="Placeholder for a CAN bus scope capture">
+            <div>
+              <span class="slot-title">Oscilloscope · CH1–2</span>
+              CANH / CANL frame on the bus port<br>
+              <span class="path">assets/img/iso-vi-scope-can.png</span>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">FIG. 05</span>Isolated CAN frame at the bus connector — capture pending.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>© 2026 Sarvesh Sivaraman · static HTML/CSS</span>
+      <span><a href="../index.html">← Back to all projects</a></span>
+    </div>
+  </footer>
+
+</body>
+</html>

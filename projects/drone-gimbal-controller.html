@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>STM32F405 Gimbal Controller — Sarvesh Sivaraman</title>
+  <meta name="description" content="Single-axis 3-phase gimbal controller: STM32F405, DRV8313, LSM6DSR on a 2-layer PCB. Block diagram, layout, BOM highlights and verification.">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/theme.js"></script>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="wrap">
+      <div class="brand">
+        <h1><a href="../index.html" style="text-decoration:none">Sarvesh Sivaraman</a></h1>
+        <p class="focus">Hardware &amp; embedded engineer · PCB design · power electronics · motor control</p>
+      </div>
+      <nav class="nav" aria-label="Links">
+        <a class="ext" href="https://github.com/sarveshsivaraman223-dev" target="_blank" rel="noopener">GitHub</a>
+        <a class="ext" href="https://www.linkedin.com/in/sarvesh-sivaraman-11b1aa40a/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="../resume.pdf" target="_blank" rel="noopener">Resume (PDF)</a>
+        <button id="theme-toggle" class="theme-btn" type="button">Dark</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+
+    <a class="backlink" href="../index.html">← All projects</a>
+
+    <section class="titleblock">
+      <p class="eyebrow">Project 01 / 03 · STM32F405RGT6 DRONE PCB · KiCad</p>
+      <h1>STM32F405 Gimbal Controller</h1>
+      <p class="lede">A single-axis, 3-phase gimbal motor controller on a 2-layer board. An STM32F405 runs closed-loop control from an LSM6DSR IMU, drives one DRV8313 bridge, and runs from a 3S or 4S battery pack.</p>
+      <ul class="tags">
+        <li>KiCad</li><li>STM32F405</li><li>DRV8313</li><li>LSM6DSR</li><li>SY8201 buck</li><li>USB-C</li><li>2-layer</li>
+      </ul>
+    </section>
+
+    <!-- 01 OVERVIEW -->
+    <section class="sec" aria-labelledby="s1">
+      <div class="section-head">
+        <h2 id="s1">01 — Overview</h2>
+        <p class="note">Scope: one motor axis per board</p>
+      </div>
+      <div class="prose">
+        <p>The board takes battery power (3S or 4S, 11.1–16.8 V), steps it down with a SY8201ABC buck to +5 V, and regulates +3.3 V for the logic with an AZ1117 LDO. USB-C VBUS is OR-ed into the +5 V rail through a Schottky diode so the board can run from USB during programming.</p>
+        <p>The STM32F405 reads the LSM6DSR IMU over SPI, computes the control loop, and drives the DRV8313 three-phase bridge with PWM. A 3-motor gimbal needs three of these boards, or a redesign with three drivers.</p>
+      </div>
+      <div class="table-wrap">
+        <table class="data spec">
+          <tbody>
+            <tr><td>Board size</td><td class="num">87.0 × 68.9 mm · 1.6 mm FR-4</td><td>Layers</td><td class="num">2 (F.Cu, B.Cu)</td></tr>
+            <tr><td>Footprints</td><td class="num">64</td><td>Pads</td><td class="num">292</td></tr>
+            <tr><td>Track segments</td><td class="num">496</td><td>Vias</td><td class="num">84</td></tr>
+            <tr><td>MCU</td><td class="num">STM32F405RGT6 (LQFP64) · 16 MHz HSE</td><td>Motor driver</td><td class="num">DRV8313PWPR (HTSSOP28)</td></tr>
+            <tr><td>Input</td><td class="num">3S / 4S pack · 2S forbidden</td><td>Status</td><td class="num">Layout reviewed · pre-fab</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 02 BLOCK DIAGRAM -->
+    <section class="sec" aria-labelledby="s2">
+      <div class="section-head">
+        <h2 id="s2">02 — Block diagram</h2>
+        <p class="note">Trace widths sized to the DRV8313 absolute maximum (~2.5–3 A per channel)</p>
+      </div>
+      <figure class="bd">
+        <svg viewBox="0 0 860 272" role="img" aria-label="Block diagram: 3S/4S pack feeds SY8201 buck to +5V, USB-C VBUS OR-ed via D1 into +5V, AZ1117 LDO makes +3.3V; STM32F405 reads LSM6DSR IMU, drives DRV8313, which drives the 3-phase motor.">
+          <defs>
+            <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path class="arrowhead" d="M0 0 L10 5 L0 10 z"/>
+            </marker>
+          </defs>
+
+          <text class="dim" x="8" y="16">POWER</text>
+
+          <rect class="box" x="8" y="30" width="132" height="60"/>
+          <text class="t" x="20" y="55">3S / 4S pack</text>
+          <text class="s" x="20" y="70">VBAT · J2 / J7</text>
+
+          <rect class="box" x="176" y="30" width="160" height="60"/>
+          <text class="t" x="188" y="55">SY8201ABC buck</text>
+          <text class="s" x="188" y="70">U5 · VBAT → +5.1 V</text>
+
+          <rect class="box" x="380" y="30" width="150" height="60"/>
+          <text class="t" x="392" y="55">AZ1117 LDO</text>
+          <text class="s" x="392" y="70">U2 · +5 V → +3.3 V</text>
+
+          <rect class="box" x="176" y="112" width="176" height="54"/>
+          <text class="t" x="188" y="135">USB-C · J1</text>
+          <text class="s" x="188" y="150">VBUS → D1 SS34 → +5 V</text>
+
+          <path class="w" d="M140 60 H176" marker-end="url(#arr)"/>
+          <path class="w" d="M336 60 H380" marker-end="url(#arr)"/>
+          <text class="s" x="358" y="53" text-anchor="middle">+5 V</text>
+
+          <path class="w" d="M352 126 H360 V64" marker-end="url(#arr)"/>
+          <circle class="dot" cx="360" cy="60" r="2.6"/>
+
+          <text class="dim" x="8" y="166">SIGNAL / DRIVE</text>
+
+          <rect class="box" x="60" y="176" width="160" height="76"/>
+          <text class="t" x="72" y="201">LSM6DSR</text>
+          <text class="s" x="72" y="217">U3 · 6-axis IMU</text>
+          <text class="s" x="72" y="231">LGA-14</text>
+
+          <rect class="box-accent" x="270" y="176" width="180" height="76"/>
+          <text class="t" x="282" y="201">STM32F405RGT6</text>
+          <text class="s" x="282" y="217">U1 · Cortex-M4 · LQFP64</text>
+          <text class="s" x="282" y="231">16 MHz HSE (Y1)</text>
+
+          <rect class="box" x="530" y="176" width="160" height="76"/>
+          <text class="t" x="542" y="201">DRV8313PWPR</text>
+          <text class="s" x="542" y="217">U4 · 3-phase driver</text>
+          <text class="s" x="542" y="231">thermal pad via array</text>
+
+          <rect class="box" x="740" y="176" width="112" height="76"/>
+          <text class="t" x="752" y="201">Motor</text>
+          <text class="s" x="752" y="217">M1 M2 M3</text>
+          <text class="s" x="752" y="231">→ J6</text>
+
+          <path class="w" d="M220 214 H270" marker-end="url(#arr)"/>
+          <text class="s" x="245" y="206" text-anchor="middle">SPI</text>
+          <path class="w" d="M450 214 H530" marker-end="url(#arr)"/>
+          <text class="s" x="490" y="206" text-anchor="middle">PWM</text>
+          <path class="w" d="M690 214 H740" marker-end="url(#arr)"/>
+          <text class="s" x="715" y="206" text-anchor="middle">3-ph</text>
+
+          <path class="w" d="M455 90 V176" marker-end="url(#arr)"/>
+          <text class="s" x="463" y="126">+3.3 V</text>
+        </svg>
+      </figure>
+    </section>
+
+    <!-- 03 LAYOUT -->
+    <section class="sec" aria-labelledby="s3">
+      <div class="section-head">
+        <h2 id="s3">03 — PCB layout vs. 3D render</h2>
+        <p class="note">Layout and 3D renders from the KiCad project</p>
+      </div>
+
+      <div class="figpair">
+        <figure class="fig">
+          <div class="imgbox"><img src="../assets/img/drone-layout-top.jpg" alt="2D PCB layout of the STM32F405 gimbal controller, top side: red F.Cu traces, blue B.Cu traces, gold pads" width="1350" height="1046" loading="lazy"></div>
+          <figcaption><span class="fig-n">FIG. 01A</span>2D layout, top side — F.Cu (red), B.Cu (blue), pads (gold), board outline.</figcaption>
+        </figure>
+
+        <figure class="fig">
+          <div class="imgbox"><img src="../assets/img/drone-3d-top.jpg" alt="3D render of the populated gimbal controller board, top view" width="1350" height="1046" loading="lazy"></div>
+          <figcaption><span class="fig-n">FIG. 01B</span>3D render, top view — populated board with connectors, MCU and motor driver.</figcaption>
+        </figure>
+      </div>
+
+      <div class="figpair" style="margin-top:20px">
+        <figure class="fig">
+          <div class="imgbox"><img src="../assets/img/drone-3d-iso.jpg" alt="Isometric 3D render of the populated gimbal controller board" width="2048" height="1149" loading="lazy"></div>
+          <figcaption><span class="fig-n">FIG. 02</span>3D render, isometric view — USB-C, motor connector and headers.</figcaption>
+        </figure>
+        <figure class="fig">
+          <div class="imgbox"><img src="../assets/img/drone-layout-bottom.jpg" alt="Bottom side of the gimbal controller board: ground pour and back-side pads" width="1350" height="1046" loading="lazy"></div>
+          <figcaption><span class="fig-n">FIG. 03</span>Bottom side — ground pour, vias and back-side pads. USB D+/D− length-matched to 1.3 mm with 22 Ω series resistors; zero vias on the LX switching node.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 04 BOM -->
+    <section class="sec" aria-labelledby="s4">
+      <div class="section-head">
+        <h2 id="s4">04 — BOM highlights</h2>
+        <p class="note">Full BOM exported from KiCad</p>
+      </div>
+      <div class="table-wrap">
+        <table class="data">
+          <thead>
+            <tr><th>Ref</th><th>Part</th><th>Function</th><th>Key detail</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>U1</td><td>STM32F405RGT6</td><td>Main MCU</td><td>LQFP64, 16 MHz HSE crystal Y1</td></tr>
+            <tr><td>U3</td><td>LSM6DSR</td><td>6-axis IMU</td><td>LGA-14 · 0.5 mm pitch; Value field fixed from LSM6DS3</td></tr>
+            <tr><td>U4</td><td>DRV8313PWPR</td><td>3-phase motor driver</td><td>HTSSOP28 PowerPAD · thermal via array 0.3 mm drill / 0.6 mm pad, direct GND</td></tr>
+            <tr><td>U5</td><td>SY8201ABC</td><td>5 V buck (VBAT → +5 V)</td><td>FB divider 75k / 10k → ≈ 5.1 V; 27 V max input</td></tr>
+            <tr><td>U2</td><td>AZ1117CH2-3.3</td><td>3.3 V LDO</td><td>Input from +5 V rail</td></tr>
+            <tr><td>J1</td><td>USB-C receptacle 16P</td><td>Power + programming</td><td>XKB footprint modified for JLC pad-to-hole clearance</td></tr>
+            <tr><td>D1, D4</td><td>SS34</td><td>+5 V OR-ing</td><td>40 V Schottky</td></tr>
+            <tr><td>C23, C26</td><td>100 nF / 10 nF</td><td>DRV8313 charge pump</td><td>X7R 50 V (sees VM + 12 V)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 05 VERIFICATION -->
+    <section class="sec" aria-labelledby="s5">
+      <div class="section-head">
+        <h2 id="s5">05 — Test &amp; verification</h2>
+        <p class="note">Results recorded from kicad-cli on 2026-09-28</p>
+      </div>
+      <div class="table-wrap">
+        <table class="data">
+          <thead>
+            <tr><th>Check</th><th>Result</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>DRC (kicad-cli)</td><td>0 clearance violations, 0 unconnected items</td><td><span class="status pass">Pass</span></td></tr>
+            <tr><td>ERC (kicad-cli)</td><td>0 errors</td><td><span class="status pass">Pass</span></td></tr>
+            <tr><td>Supply window</td><td>3S / 4S verified against DRV8313 (8–60 V) and SY8201 (4.5–27 V)</td><td><span class="status pass">Decided</span></td></tr>
+            <tr><td>VBAT → VM neck</td><td>0.3 → 0.45 / 0.38 mm web, 2 series vias; plan was 1.5 mm. Custom rule flags 18 segments under 1.0 mm</td><td><span class="status open">Open</span></td></tr>
+            <tr><td>VBAT capacitor ratings</td><td>Voltage ratings not stored in the project files; C24, C25, C20 need ≥ 25 V for 3S, ≥ 35 V for 4S</td><td><span class="status open">Open</span></td></tr>
+            <tr><td>Battery protection</td><td>No reverse-polarity diode or TVS on the battery input</td><td><span class="status open">Accepted risk</span></td></tr>
+            <tr><td>Current limit</td><td>DRV8313 comparator pins tied to GND — no hardware current limit; bounded by winding resistance</td><td><span class="status info">Trade-off</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="slots">
+        <!-- Replace each .slot with <img src="../assets/img/..." alt="..."> once you have the capture -->
+        <figure class="fig">
+          <div class="slot wide" role="img" aria-label="Placeholder for a buck output ripple scope capture">
+            <div>
+              <span class="slot-title">Oscilloscope · CH1</span>
+              SY8201 +5 V output ripple, VBAT step<br>
+              <span class="path">assets/img/drone-scope-buck.png</span>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">FIG. 04</span>Buck output ripple under load — capture pending.</figcaption>
+        </figure>
+        <figure class="fig">
+          <div class="slot wide" role="img" aria-label="Placeholder for a motor phase PWM scope capture">
+            <div>
+              <span class="slot-title">Oscilloscope · CH1–3</span>
+              DRV8313 OUT1–3 phase voltages, 3-phase PWM<br>
+              <span class="path">assets/img/drone-scope-pwm.png</span>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">FIG. 05</span>Motor phase outputs at the M1/M2/M3 connector — capture pending.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>© 2026 Sarvesh Sivaraman · static HTML/CSS</span>
+      <span><a href="../index.html">← Back to all projects</a></span>
+    </div>
+  </footer>
+
+</body>
+</html>

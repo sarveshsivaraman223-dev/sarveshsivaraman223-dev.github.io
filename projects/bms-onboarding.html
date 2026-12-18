@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>16S BMS Onboarding Board — Sarvesh Sivaraman</title>
+  <meta name="description" content="16-cell battery monitor built on the TI BQ79616-Q1 with a passive balancing ladder, pre-regulator and isolated daisy-chain comms.">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/theme.js"></script>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="wrap">
+      <div class="brand">
+        <h1><a href="../index.html" style="text-decoration:none">Sarvesh Sivaraman</a></h1>
+        <p class="focus">Hardware &amp; embedded engineer · PCB design · power electronics · motor control</p>
+      </div>
+      <nav class="nav" aria-label="Links">
+        <a class="ext" href="https://github.com/sarveshsivaraman223-dev" target="_blank" rel="noopener">GitHub</a>
+        <a class="ext" href="https://www.linkedin.com/in/sarvesh-sivaraman-11b1aa40a/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="../resume.pdf" target="_blank" rel="noopener">Resume (PDF)</a>
+        <button id="theme-toggle" class="theme-btn" type="button">Dark</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+
+    <a class="backlink" href="../index.html">← All projects</a>
+
+    <section class="titleblock">
+      <p class="eyebrow">Project 02 / 03 · BMS PCB ONBOARDING · KiCad 9</p>
+      <h1>16S BMS Onboarding Board</h1>
+      <p class="lede">A 16-cell battery monitoring board for the Formula Slug battery management system. A TI BQ79616-Q1 reads every cell tap and balances the pack, while an isolated daisy-chain link carries the data through series capacitors, common-mode chokes and TVS diodes.</p>
+      <p class="affil">Formula Slug · onboarding project</p>
+      <ul class="tags">
+        <li>KiCad 9</li><li>BQ79616-Q1</li><li>16S BMS</li><li>Passive balancing</li><li>Isolated daisy-chain</li><li>4-layer</li>
+      </ul>
+    </section>
+
+    <!-- 01 OVERVIEW -->
+    <section class="sec" aria-labelledby="s1">
+      <div class="section-head">
+        <h2 id="s1">01 — Overview</h2>
+        <p class="note">Error-level DRC clean · routing in progress</p>
+      </div>
+      <div class="prose">
+        <p>This board was my onboarding project on the Formula Slug team. Cell taps VC0–VC16 run from the harness into the monitor IC and its sense and balancing ladder. The BQ79616-Q1 also generates the internal rails (CVDD, AVDD, DVDD, NEG5V, TSREF, REFHP), pre-regulated by a discrete ZXTN25100 pass stage.</p>
+        <p>The communication side is isolated: COMHP/COMHN and COMLN/COMLP pass through 2.2 nF series capacitors, ACT45B common-mode chokes and PESD1CAN TVS diodes to the daisy-chain connectors. Host status lines (I²C, ALERT, DQ, NFAULT, GPIO5–GPIO8) sit on the low-voltage side.</p>
+      </div>
+      <div class="table-wrap">
+        <table class="data spec">
+          <tbody>
+            <tr><td>Board size</td><td class="num">117.8 × 85.3 mm</td><td>Layers</td><td class="num">4 declared (F.Cu, In1.Cu, In2.Cu, B.Cu)</td></tr>
+            <tr><td>Footprints</td><td class="num">137</td><td>Pads</td><td class="num">357</td></tr>
+            <tr><td>Track segments</td><td class="num">777</td><td>Vias</td><td class="num">128</td></tr>
+            <tr><td>Copper zone</td><td class="num">1 · AVSS on In1.Cu</td><td>In2.Cu</td><td class="num">Unused (no tracks, no pour)</td></tr>
+            <tr><td>Monitor IC</td><td class="num">BQ79616PAPRQ1 (U1)</td><td>Status</td><td class="num">Partly routed · open items</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 02 BLOCK DIAGRAM -->
+    <section class="sec" aria-labelledby="s2">
+      <div class="section-head">
+        <h2 id="s2">02 — Block diagram</h2>
+        <p class="note">Simplified from the main schematic and routing audit</p>
+      </div>
+      <figure class="bd">
+        <svg viewBox="0 0 900 262" role="img" aria-label="Block diagram: 16 series cells feed BQ79616-Q1; isolated comms run through series caps, chokes and TVS to daisy-chain connectors; pre-regulator makes the IC rails; balance network on CB0 to CB16; host interface carries I2C, ALERT, DQ, NFAULT.">
+          <defs>
+            <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path class="arrowhead" d="M0 0 L10 5 L0 10 z"/>
+            </marker>
+          </defs>
+
+          <text class="dim" x="8" y="14">BASIC SIDE</text>
+          <text class="dim" x="586" y="14">ISOLATED DAISY CHAIN</text>
+
+          <rect class="box" x="8" y="24" width="130" height="76"/>
+          <text class="t" x="20" y="50">16 series cells</text>
+          <text class="s" x="20" y="66">VC0–VC16 taps</text>
+          <text class="s" x="20" y="80">harness connectors</text>
+
+          <rect class="box-accent" x="176" y="24" width="180" height="76"/>
+          <text class="t" x="188" y="50">BQ79616-Q1 · U1</text>
+          <text class="s" x="188" y="66">16-cell monitor</text>
+          <text class="s" x="188" y="80">and balancer</text>
+
+          <rect class="box" x="404" y="24" width="150" height="76"/>
+          <text class="t" x="416" y="50">Iso series caps</text>
+          <text class="s" x="416" y="66">2.2 nF 1206</text>
+          <text class="s" x="416" y="80">C701 / C702</text>
+
+          <rect class="box" x="586" y="24" width="160" height="76"/>
+          <text class="t" x="598" y="50">CM chokes + TVS</text>
+          <text class="s" x="598" y="66">ACT45B · PESD1CAN</text>
+          <text class="s" x="598" y="80">FL701/702 · D701/702</text>
+
+          <rect class="box" x="778" y="24" width="114" height="76"/>
+          <text class="t" x="790" y="50">Daisy chain</text>
+          <text class="s" x="790" y="66">J701 / J702</text>
+          <text class="s" x="790" y="80">COMH / COML</text>
+
+          <path class="w" d="M138 62 H176" marker-end="url(#arr)"/>
+          <path class="w" d="M356 62 H404" marker-end="url(#arr)"/>
+          <path class="w" d="M554 62 H586" marker-end="url(#arr)"/>
+          <path class="w" d="M746 62 H778" marker-end="url(#arr)"/>
+
+          <rect class="box" x="8" y="160" width="190" height="84"/>
+          <text class="t" x="20" y="184">Pre-regulator + rails</text>
+          <text class="s" x="20" y="199">Q1 ZXTN25100DGTA</text>
+          <text class="s" x="20" y="213">CVDD · LDOIN · AVDD · DVDD</text>
+          <text class="s" x="20" y="227">NEG5V · TSREF · REFHP</text>
+
+          <rect class="box" x="222" y="160" width="180" height="84"/>
+          <text class="t" x="234" y="184">Balance network</text>
+          <text class="s" x="234" y="199">CB0–CB16</text>
+          <text class="s" x="234" y="213">sense resistors +</text>
+          <text class="s" x="234" y="227">ladder capacitors</text>
+
+          <rect class="box" x="440" y="160" width="210" height="84"/>
+          <text class="t" x="452" y="184">Host &amp; status</text>
+          <text class="s" x="452" y="199">I²C · ALERT · DQ · NFAULT</text>
+          <text class="s" x="452" y="213">GPIO5–GPIO8 pull-downs</text>
+          <text class="s" x="452" y="227">10k to AVSS (R1–R4)</text>
+
+          <path class="w" d="M110 160 V104" marker-end="url(#arr)"/>
+          <text class="s" x="118" y="136">rails</text>
+          <path class="w" d="M312 104 V160" marker-end="url(#arr)"/>
+          <path class="w" d="M352 92 L440 200" marker-end="url(#arr)"/>
+          <text class="s" x="362" y="146">host link</text>
+        </svg>
+      </figure>
+    </section>
+
+    <!-- 03 LAYOUT -->
+    <section class="sec" aria-labelledby="s3">
+      <div class="section-head">
+        <h2 id="s3">03 — PCB layout</h2>
+        <p class="note">Layout screenshot from KiCad</p>
+      </div>
+
+      <figure class="fig">
+        <div class="imgbox"><img src="../assets/img/bms-layout.png" alt="KiCad layout view of the 16S BMS onboarding board: red F.Cu traces, blue B.Cu traces, gold pads and footprints inside the 117.8 by 85.3 mm outline" width="1750" height="1278" loading="lazy"></div>
+        <figcaption><span class="fig-n">FIG. 01</span>KiCad layout view — F.Cu (red) carries the ladder and digital lines; B.Cu (blue) carries sense returns and isolated comms. Board outline 117.8 × 85.3 mm.</figcaption>
+      </figure>
+
+      <div class="figpair" style="margin-top:20px">
+        <figure class="fig">
+          <div class="imgbox"><img src="../assets/img/bms-assembly.svg" alt="Top-side placement map with reference designators" width="1200" height="750" loading="lazy"></div>
+          <figcaption><span class="fig-n">FIG. 02</span>Top-side placement map — reference designators on footprint outlines.</figcaption>
+        </figure>
+        <figure class="fig">
+          <div class="imgbox"><img src="../assets/img/bms-layout.svg" alt="Layout render for plane and connector review" width="1200" height="750" loading="lazy"></div>
+          <figcaption><span class="fig-n">FIG. 03</span>Plane and connector review — 0.5 mm pitch connectors use a 0.15 mm clearance override; note the In1 AVSS pour covers only a band of the board.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 04 BOM -->
+    <section class="sec" aria-labelledby="s4">
+      <div class="section-head">
+        <h2 id="s4">04 — BOM highlights</h2>
+        <p class="note">Full BOM exported from KiCad</p>
+      </div>
+      <div class="table-wrap">
+        <table class="data">
+          <thead>
+            <tr><th>Ref</th><th>Part</th><th>Function</th><th>Key detail</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>U1</td><td>BQ79616PAPRQ1</td><td>16-cell monitor + balancer</td><td>VC0–VC16 taps; exposed pad to GND</td></tr>
+            <tr><td>Q1</td><td>ZXTN25100DGTA</td><td>Pre-regulator pass device</td><td>SOT-223, 100 V NPN</td></tr>
+            <tr><td>C701, C702</td><td>2.2 nF 1206</td><td>Isolated comms series caps</td><td>COMHP/COMHN, COMLP/COMLN</td></tr>
+            <tr><td>FL701, FL702</td><td>ACT45B-101-2P-TL003</td><td>Common-mode chokes</td><td>Daisy-chain pair filtering</td></tr>
+            <tr><td>D701, D702</td><td>PESD1CAN</td><td>Bus TVS protection</td><td>Daisy-chain connectors J701/J702</td></tr>
+            <tr><td>J4, J6</td><td>Molex Nano-Fit 1×2 SMD 90°</td><td>DQ daisy-chain ports</td><td>Pin-mirrored, wired in parallel</td></tr>
+            <tr><td>J3, J5</td><td>7-pin 0.5 mm pitch</td><td>Pack harness connectors</td><td>0.15 mm clearance override on pads 1–5</td></tr>
+            <tr><td>R1–R4</td><td>10k 0805</td><td>GPIO5–GPIO8 pull-downs</td><td>To AVSS (TI guidance for unused GPIO)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 05 VERIFICATION -->
+    <section class="sec" aria-labelledby="s5">
+      <div class="section-head">
+        <h2 id="s5">05 — Test &amp; verification</h2>
+        <p class="note">Status as of 2026-10-19</p>
+      </div>
+      <div class="table-wrap">
+        <table class="data">
+          <thead>
+            <tr><th>Check</th><th>Result</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>DRC, error level (kicad-cli)</td><td>0 errors, 0 unconnected items</td><td><span class="status pass">Pass</span></td></tr>
+            <tr><td>ERC (kicad-cli)</td><td>0 errors, 72 warnings (mostly symbols missing from the project symbol table)</td><td><span class="status pass">Pass with warnings</span></td></tr>
+            <tr><td>DRC, warning level</td><td>Dangling vias and one track, silkscreen size and overlap</td><td><span class="status open">Open</span></td></tr>
+            <tr><td>Routing</td><td>Partly routed: 24 nets still open at the 2026-10-16 audit (daisy-chain far side, DQ, V−, NFAULT)</td><td><span class="status open">In progress</span></td></tr>
+            <tr><td>Planes</td><td>In2.Cu empty; U1 exposed pad not flooded into the In1 AVSS zone; In1 pour covers only a band</td><td><span class="status open">Open</span></td></tr>
+            <tr><td>Net classes</td><td>Five classes defined, none assigned — every trace width is hand-picked</td><td><span class="status open">Open</span></td></tr>
+            <tr><td>Missing connections</td><td>NFAULT has no pull-up; V− (J3 pin 1) has no copper</td><td><span class="status open">Open</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="slots">
+        <!-- Replace each .slot with <img src="../assets/img/..." alt="..."> once you have the capture -->
+        <figure class="fig">
+          <div class="slot wide" role="img" aria-label="Placeholder for an isolated daisy-chain scope capture">
+            <div>
+              <span class="slot-title">Oscilloscope · CH1–2</span>
+              COMHP/COMHN daisy-chain pair, bit stream<br>
+              <span class="path">assets/img/bms-scope-iso.png</span>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">FIG. 04</span>Isolated daisy-chain traffic across the series caps — capture pending.</figcaption>
+        </figure>
+        <figure class="fig">
+          <div class="slot wide" role="img" aria-label="Placeholder for a cell tap and balancing scope capture">
+            <div>
+              <span class="slot-title">Oscilloscope · CH1–2</span>
+              VC tap voltage and CB balance current<br>
+              <span class="path">assets/img/bms-scope-balance.png</span>
+            </div>
+          </div>
+          <figcaption><span class="fig-n">FIG. 05</span>Cell tap and balancing current on one channel — capture pending.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>© 2026 Sarvesh Sivaraman · static HTML/CSS</span>
+      <span><a href="../index.html">← Back to all projects</a></span>
+    </div>
+  </footer>
+
+</body>
+</html>
